@@ -1,0 +1,215 @@
+@model ProviderAssignmentStarter.Models.Provider
+
+@{
+    ViewData["Title"] = "Provider Details";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>@ViewData["Title"]</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Edit" asp-route-id="@Model.ProviderId" class="btn btn-warning">Edit</a>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+
+    @if (!(bool?)ViewBag.ShowModalWithErrors ?? true && TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!(bool?)ViewBag.ShowModalWithErrors ?? true && TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Error:</strong> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h5>Provider Name</h5>
+                    <p class="lead">@Model.ProviderName</p>
+                </div>
+                <div class="col-md-6">
+                    <h5>County</h5>
+                    <p class="lead">@Model.County</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h5>Status</h5>
+                    <p>
+                        <span class="badge bg-@GetStatusColor(Model.Status)">@Model.Status</span>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h5>Created Date</h5>
+                    <p>@Model.CreatedDate.ToString("yyyy-MM-dd HH:mm")</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <h5>Licenses</h5>
+                    @if (Model.Licenses != null && Model.Licenses.Count > 0)
+                    {
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>License Number</th>
+                                    <th>Status</th>
+                                    <th>Expiration Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var license in Model.Licenses)
+                                {
+                                    <tr>
+                                        <td>@license.LicenseNumber</td>
+                                        <td>
+                                            <span class="badge bg-@GetLicenseStatusColor(license.LicenseStatus)">
+                                                @license.LicenseStatus
+                                            </span>
+                                        </td>
+                                        <td>@license.ExpirationDate.ToString("yyyy-MM-dd")</td>
+                                        <td>
+                                            <a asp-controller="License" asp-action="Details" asp-route-id="@license.LicenseId" class="btn btn-sm btn-info">View</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No licenses found for this provider.</p>
+                    }
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addLicenseModal" onclick="setProviderInModal(@Model.ProviderId)">
+                        Add License
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add License Modal -->
+<div class="modal fade" id="addLicenseModal" tabindex="-1" aria-labelledby="addLicenseModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addLicenseModalLabel">Add License for @Model.ProviderName</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="Create" asp-controller="License" method="post" id="licenseFormModal">
+                <div class="modal-body">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <h5>Please fix the following errors:</h5>
+                            <ul class="mb-0">
+                                @foreach (var modelState in ViewData.ModelState.Values)
+                                {
+                                    @foreach (var error in modelState.Errors)
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+                    }
+                    
+                    <div class="mb-3">
+                        <label for="providerSelectModal" class="form-label">Provider</label>
+                        <select name="ProviderId" class="form-select" id="providerSelectModal">
+                            <option value="">-- Select Provider --</option>
+                            @foreach (var provider in (ViewBag.Providers as IEnumerable<ProviderAssignmentStarter.Models.Provider> ?? new List<ProviderAssignmentStarter.Models.Provider>()))
+                            {
+                                <option value="@provider.ProviderId" selected="@(provider.ProviderId == Model.ProviderId)">@provider.ProviderName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="licenseNumber" class="form-label">License Number</label>
+                        <input type="text" name="LicenseNumber" class="form-control" id="licenseNumber" value="@ViewBag.InvalidLicense?.LicenseNumber" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="licenseStatus" class="form-label">Status</label>
+                        <select name="LicenseStatus" class="form-select" id="licenseStatus">
+                            <option value="">-- Select Status --</option>
+                            <option value="Active" selected="@(ViewBag.InvalidLicense?.LicenseStatus == "Active")">Active</option>
+                            <option value="Expired" selected="@(ViewBag.InvalidLicense?.LicenseStatus == "Expired")">Expired</option>
+                            <option value="Suspended" selected="@(ViewBag.InvalidLicense?.LicenseStatus == "Suspended")">Suspended</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="expirationDate" class="form-label">Expiration Date</label>
+                        <input type="date" name="ExpirationDate" class="form-control" id="expirationDate" value="@ViewBag.InvalidLicense?.ExpirationDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create License</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function setProviderInModal(providerId) {
+    const select = document.getElementById('providerSelectModal');
+    if (select) {
+        select.value = providerId;
+    }
+}
+
+// Show modal if there are validation errors from form submission
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if there's an error alert inside the modal
+    const modalElement = document.getElementById('addLicenseModal');
+    const errorAlert = modalElement?.querySelector('.alert-danger');
+    
+    if (errorAlert) {
+        const modal = new bootstrap.Modal(modalElement, { backdrop: 'static', keyboard: false });
+        modal.show();
+    }
+});
+</script>
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Active" => "success",
+            "Inactive" => "secondary",
+            "Pending" => "warning",
+            _ => "secondary"
+        };
+    }
+
+    private string GetLicenseStatusColor(string status)
+    {
+        return status switch
+        {
+            "Active" => "success",
+            "Expired" => "danger",
+            "Suspended" => "warning",
+            _ => "secondary"
+        };
+    }
+}

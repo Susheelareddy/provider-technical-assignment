@@ -1,0 +1,65 @@
+@model ProviderAssignmentStarter.Models.Provider
+
+@{
+    ViewData["Title"] = "Delete Provider";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1>@ViewData["Title"]</h1>
+            <hr />
+
+            <div class="alert alert-warning" role="alert">
+                <strong>Warning!</strong> Are you sure you want to delete this provider?
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>Provider Name</h5>
+                            <p class="lead">@Model.ProviderName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>County</h5>
+                            <p class="lead">@Model.County</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>Status</h5>
+                            <p>
+                                <span class="badge bg-@GetStatusColor(Model.Status)">@Model.Status</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Created Date</h5>
+                            <p>@Model.CreatedDate.ToString("yyyy-MM-dd")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="Delete">
+                <input type="hidden" asp-for="ProviderId" />
+                <button type="submit" class="btn btn-danger">Delete</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Active" => "success",
+            "Inactive" => "secondary",
+            "Pending" => "warning",
+            _ => "secondary"
+        };
+    }
+}

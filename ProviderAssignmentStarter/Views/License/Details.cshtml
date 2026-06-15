@@ -1,0 +1,86 @@
+@model ProviderAssignmentStarter.Models.License
+
+@{
+    ViewData["Title"] = "License Details";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>@ViewData["Title"]</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Edit" asp-route-id="@Model.LicenseId" class="btn btn-warning">Edit</a>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h5>Provider</h5>
+                    <p class="lead">
+                        @if (Model.Provider != null)
+                        {
+                            <a asp-controller="Provider" asp-action="Details" asp-route-id="@Model.Provider.ProviderId">
+                                @Model.Provider.ProviderName
+                            </a>
+                        }
+                        else
+                        {
+                            <span>N/A</span>
+                        }
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h5>License Number</h5>
+                    <p class="lead">@Model.LicenseNumber</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h5>Status</h5>
+                    <p>
+                        <span class="badge bg-@GetStatusColor(Model.LicenseStatus)">@Model.LicenseStatus</span>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h5>Expiration Date</h5>
+                    <p class="@(Model.ExpirationDate < DateTime.UtcNow ? "text-danger" : "")">
+                        @Model.ExpirationDate.ToString("yyyy-MM-dd")
+                        @if (Model.ExpirationDate < DateTime.UtcNow)
+                        {
+                            <span class="badge bg-danger ms-2">EXPIRED</span>
+                        }
+                    </p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h5>Created Date</h5>
+                    <p>@Model.CreatedDate.ToString("yyyy-MM-dd HH:mm")</p>
+                </div>
+                <div class="col-md-6">
+                    <h5>Modified Date</h5>
+                    <p>@Model.ModifiedDate.ToString("yyyy-MM-dd HH:mm")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Active" => "success",
+            "Expired" => "danger",
+            "Suspended" => "warning",
+            _ => "secondary"
+        };
+    }
+}
