@@ -1,0 +1,43 @@
+.gitignore
+
+# Visual Studio
+.vs/
+.vscode/
+*.user
+*.sln.iml
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Dependencies
+packages/
+node_modules/
+package-lock.json
+
+# Coverage
+coverage/
+*.lcov
+coveragereport/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+.env.local
+
+# Temp
+temp/
+tmp/
